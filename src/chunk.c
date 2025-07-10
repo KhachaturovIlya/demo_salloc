@@ -14,7 +14,7 @@
 static Arena arena; 
 static size_t page_size; 
 
-__attribute__((constructor))
+__attribute__((constructor(102)))
 void init_arena() {
     page_size = sysconf(_SC_PAGESIZE); 
 

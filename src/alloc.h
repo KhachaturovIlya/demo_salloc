@@ -6,6 +6,8 @@
 
 // === Constants ===
 
+#define START_TABLE_SIZE 7
+
 /**
  * Allocation size threshold.
  * Allocations smaller than this go into shared chunks.
