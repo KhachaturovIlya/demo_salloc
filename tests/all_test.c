@@ -34,8 +34,62 @@ static void test_full_cycle(void** state) {
     assert_non_null(block_table); 
 
     int* nums = salloc(sizeof(int) * 5);
-    // nums = ralloc(nums, sizeof(int) * 10); 
-    nums = sfree(nums); 
+    nums = ralloc(nums, sizeof(int) * 10); 
+    assert_non_null(nums); 
+    
+    nums = sfree(nums);
+    assert_null(nums); 
+} 
+
+static void test_zalloc(void** state) {
+    (void)state; 
+
+    assert_non_null(block_table); 
+
+    int* nums = zalloc(10, sizeof(int)); 
+    for (size_t i = 0; i < 10; i++) {
+        assert_int_equal(nums[i], 0); 
+    } 
+} 
+
+static void test_one_chunk(void** state) {
+    (void)state;  
+
+    assert_non_null(block_table); 
+
+    int* nums[BLOCKS_IN_CHUNK]; 
+
+    for (size_t i = 0; i < BLOCKS_IN_CHUNK; i++) {
+        nums[i] = salloc(sizeof(int) * 100); 
+    } 
+    
+    for (size_t i = 0; i < BLOCKS_IN_CHUNK; i++) {
+        assert_non_null(nums[i]); 
+    } 
+
+    for (size_t i = 0; i < BLOCKS_IN_CHUNK; i++) {
+        sfree(nums[i]); 
+    } 
+} 
+
+static void test_many_chunks(void** state) {
+    (void)state;  
+
+    assert_non_null(block_table); 
+
+    int* nums[BLOCKS_IN_CHUNK * 10]; 
+
+    for (size_t i = 0; i < BLOCKS_IN_CHUNK * 10; i++) {
+        nums[i] = salloc(sizeof(int) * 10); 
+    } 
+    
+    for (size_t i = 0; i < BLOCKS_IN_CHUNK * 10; i++) {
+        assert_non_null(nums[i]); 
+    } 
+
+    for (size_t i = 0; i < BLOCKS_IN_CHUNK * 10; i++) {
+        sfree(nums[i]); 
+    } 
 } 
 
 int main() {
@@ -43,6 +97,9 @@ int main() {
         cmocka_unit_test(test_init),
         cmocka_unit_test(test_solo_alloc),
         cmocka_unit_test(test_full_cycle),
+        cmocka_unit_test(test_zalloc),
+        cmocka_unit_test(test_one_chunk), 
+        cmocka_unit_test(test_many_chunks),  
     }; 
     return cmocka_run_group_tests(tests, NULL, NULL);  
 } 

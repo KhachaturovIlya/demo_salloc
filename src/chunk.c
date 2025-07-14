@@ -12,14 +12,7 @@
 #include <sys/mman.h>
 #include <assert.h>
 
-// #define NDEBUG // Unccomment this for remove assert, from macro below: 
-
-// #define _null_throw(condition) if (condition) { assert(!condition); return NULL; }
-// #define _zero_throw(condition) if (condition) { assert(!condition); return 0   ; }  
-
-#define _null_throw(condition) printf(""); 
-#define _zero_throw(condition) printf("");   
-
+// #define NDEBUG // Unccomment this for remove assert
 
 Arena arena = {0}; 
 static size_t page_size; 
@@ -87,7 +80,6 @@ static void deinit_arena() {
 
 static Chunk* new_chunk(size_t block_size) {
     Chunk* chunk = arena_pull(); 
-    _null_throw(chunk == NULL); 
     
     chunk->ptr = (uintptr_t)mmap(
         NULL, 
@@ -98,7 +90,10 @@ static Chunk* new_chunk(size_t block_size) {
         0
     ); 
    
-    _null_throw((void*)chunk->ptr == MAP_FAILED);  
+    if (chunk->ptr == 0) {
+        assert(chunk->ptr != 0); 
+        return NULL; 
+    }   
     
 #ifndef NDEBUG
 
@@ -116,7 +111,6 @@ static Chunk* new_chunk(size_t block_size) {
 
 static Chunk* create_shared_chunk(size_t block_size) {
     Chunk* chunk = new_chunk(block_size); 
-    _null_throw(chunk == NULL); 
 
     chunk->type       = CHUNK_SHARED; 
     chunk->block_size = block_size; 
@@ -127,8 +121,11 @@ static Chunk* create_shared_chunk(size_t block_size) {
 
 static Chunk* create_private_chunk(size_t byte_size) {
     Chunk* chunk = arena_pull(); 
-    _null_throw(chunk == NULL); 
-     
+    if (chunk == NULL) {
+        assert(chunk != NULL); 
+        return NULL; 
+    } 
+ 
     chunk->ptr = (uintptr_t)mmap(
         NULL, 
         byte_size, 
@@ -153,7 +150,7 @@ static Chunk* create_private_chunk(size_t byte_size) {
 
 static bool is_filled(const Chunk* chunk) {  
     for (size_t i = 0; i < BITMAP_VEC_SIZE; i++) {
-        if (~(chunk->bitmap[i]) != 0) {
+        if (chunk->bitmap[i] != 0xFF) {
             return false; 
         } 
     } 
@@ -209,11 +206,14 @@ uintptr_t get_block(size_t asked_size) {
     Chunk* now_chunk = arena.chunks[index]; 
     while (now_chunk && is_filled(now_chunk)) {
         if (now_chunk->next == NULL) {
-            now_chunk->next = create_shared_chunk(block_size); 
+            now_chunk->next = create_shared_chunk(block_size);
         }   
         now_chunk = now_chunk->next; 
     }   
-    _zero_throw(now_chunk == NULL);     
+    if (now_chunk == NULL) {
+        assert(now_chunk != NULL); 
+        return 0; 
+    }      
 
     uintptr_t block = find_free_block(now_chunk); 
     table_insert(block, now_chunk); 
