@@ -6,7 +6,11 @@
 #include <stdio.h>
 #include <stddef.h>
 
-#define START_TABLE_SIZE 7
+#define START_TABLE_SIZE 11
+#define LOCK_TABLE_MAX 3371518343
+
+extern const unsigned long CAPACITY_SIZES[];
+extern const size_t CAPACITY_SIZES_LEN;
 
 typedef enum {
     FREE,           
