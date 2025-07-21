@@ -1,6 +1,7 @@
 #ifndef ALLOC_H 
 #define ALLOC_H 
 
+#include "virtual.h"
 #include "chunk.h"
 #include "table.h"
 #include "arena.h"

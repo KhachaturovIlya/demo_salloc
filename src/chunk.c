@@ -19,24 +19,12 @@ static size_t page_size;
 
 __attribute__((constructor(102)))
 static void init_arena() {
-    page_size = sysconf(_SC_PAGESIZE); 
-
-    arena.chunks = mmap(
-        NULL, 
-        CHUNK_VEC_SIZE * sizeof(Chunk*), 
-        PROT_READ | PROT_WRITE,
-        MAP_ANONYMOUS | MAP_PRIVATE,
-        -1, 
-        0
-    );  
-    if (arena.chunks == MAP_FAILED) {
-        fprintf(stderr, "Arena has fallen!\n"); 
-        abort();
-    } 
+    page_size = get_page_size();  
+    arena.chunks = vm_reserve(CHUNK_VEC_SIZE * sizeof(Chunk*));  
 } 
 
 static void free_chunk(Chunk* chunk) {
-    munmap((void*)chunk->ptr, chunk->block_size * BLOCKS_IN_CHUNK);
+    vm_release((void*)chunk->ptr, chunk->block_size * BLOCKS_IN_CHUNK);
     arena_push(chunk); 
 } 
 
@@ -75,21 +63,14 @@ static void deinit_arena() {
             delete_chunk(arena.chunks[i]);
         } 
     }
-    munmap(arena.chunks, CHUNK_VEC_SIZE * sizeof(Chunk*)); 
+
+    vm_release(arena.chunks, CHUNK_VEC_SIZE * sizeof(Chunk*)); 
 } 
 
 static Chunk* new_chunk(size_t block_size) {
     Chunk* chunk = arena_pull(); 
     
-    chunk->ptr = (uintptr_t)mmap(
-        NULL, 
-        block_size * BLOCKS_IN_CHUNK, 
-        PROT_READ | PROT_WRITE,
-        MAP_ANONYMOUS | MAP_PRIVATE,
-        -1, 
-        0
-    ); 
-   
+    chunk->ptr = (uintptr_t)vm_reserve(block_size * BLOCKS_IN_CHUNK); 
     if (chunk->ptr == 0) {
         assert(chunk->ptr != 0); 
         return NULL; 
@@ -126,16 +107,9 @@ static Chunk* create_private_chunk(size_t byte_size) {
         return NULL; 
     } 
  
-    chunk->ptr = (uintptr_t)mmap(
-        NULL, 
-        byte_size, 
-        PROT_READ | PROT_WRITE,
-        MAP_ANONYMOUS | MAP_PRIVATE,
-        -1, 
-        0
-    );
+    chunk->ptr = (uintptr_t)vm_reserve(byte_size); 
       
-    if ((void*)chunk->ptr == MAP_FAILED) {
+    if (chunk->ptr == 0) {
         arena_push(chunk);
         return NULL; 
     } 
