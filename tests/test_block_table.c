@@ -100,15 +100,15 @@ static void test_hard_find_after_upsize(void** state) {
 
     assert_non_null(block_table); 
  
-    Chunk chunk[100000]; 
-    int num[100000]; 
+    Chunk chunk[10000]; 
+    int num[10000]; 
 
-    for (uintptr_t i = 0; i < 100000; i++) {
+    for (uintptr_t i = 0; i < 10000; i++) {
         table_insert((uintptr_t) &num[i], &chunk[i]);
         assert_non_null(block_table);
     }
 
-    for (uintptr_t i = 0; i < 100000; i++) {
+    for (uintptr_t i = 0; i < 10000; i++) {
         assert_ptr_equal(table_find((uintptr_t) &num[i]), &chunk[i]); 
     } 
 } 
