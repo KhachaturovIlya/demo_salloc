@@ -36,9 +36,8 @@ void vm_commit(void* ptr, size_t size) {
 void vm_decommit(void* ptr, size_t size) {
     size_t page_size = get_page_size();  
     size_t aligned_size = ((size + page_size - 1) / page_size) * page_size; 
-    void*  aligned_ptr  = (void*)((((size_t)ptr + page_size - 1) / page_size) * page_size); 
 
-    if (madvise(alligned_ptr, alligned_size, MADV_DONTNEED) == -1) {
+    if (madvise(ptr, aligned_size, MADV_DONTNEED) == -1) {
         perror("madvise failed!\n"); 
         abort(); 
     }  
