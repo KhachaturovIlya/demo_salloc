@@ -2,6 +2,7 @@
 #include "chunk.h"
 #include "table.h"
 #include "arena.h"
+#include "log.h"
 
 #include <unistd.h>
 #include <stdio.h>
@@ -17,10 +18,16 @@
 Arena arena = {0}; 
 static size_t page_size; 
 
-__attribute__((constructor(102)))
+__attribute__((constructor(104)))
 static void init_arena() {
     page_size = get_page_size();  
     arena.chunks = vm_reserve(CHUNK_VEC_SIZE * sizeof(Chunk*));  
+
+    if (arena.chunks == NULL) {
+        LOG_ERROR(PAGING_ERROR);
+    } 
+
+    LOG_MESSAGE(LOG_FILE, "Start arena was inited!\n"); 
 } 
 
 static void free_chunk(Chunk* chunk) {
@@ -56,7 +63,7 @@ static bool delete_chunk(Chunk* chunk) {
     return false; 
 } 
 
-__attribute__((destructor(101))) 
+__attribute__((destructor(102))) 
 static void deinit_arena() {   
     for (size_t i = 0; i < CHUNK_VEC_SIZE; i++) {
         while (arena.chunks[i] != NULL) {
