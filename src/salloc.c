@@ -19,7 +19,7 @@ void* salloc(size_t size) {
 
 void* sfree(void* block) {
     if (block == NULL) return NULL;
-    table_delete((uintptr_t)block);
+    free_block(block);
     return NULL; 
 }
 

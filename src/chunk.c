@@ -172,7 +172,7 @@ static uintptr_t find_free_block(Chunk* chunk) {
                 if (block_index >= BLOCKS_IN_CHUNK) break;
 
                 chunk->bitmap[byte] |= (1 << bit); // пометить как занятый
-                LOG_TRACE_FMT(LOG_FILE, "Found free block at index %zu in chunk %p\n", block_index, chunk);
+                LOG_TRACE_FMT("Found free block at index %zu in chunk %p\n", block_index, chunk);
                 return chunk->ptr + block_index * chunk->block_size;
             }
         }
@@ -238,7 +238,7 @@ uintptr_t get_block(size_t asked_size) {
 
 void free_block(void* in_block) {
     uintptr_t block = (uintptr_t)in_block; 
-    LOG_DEBUG_FMT("Request to free block at %p\n", in_block);
+    LOG_TRACE_FMT("Request to free block at %p\n", in_block);
     Chunk* chunk = table_find(block);
     if (chunk == NULL) {
         LOG_WARN_FMT("Attempt to free foreign pointer %p\n", in_block);
