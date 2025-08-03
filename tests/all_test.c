@@ -92,6 +92,48 @@ static void test_many_chunks(void** state) {
     } 
 } 
 
+static void wave_test(void** state) {
+    (void) state; 
+
+    int* nums[BLOCKS_IN_CHUNK * 2]; 
+
+    for (size_t i = 0; i < BLOCKS_IN_CHUNK * 2; i++) {
+        nums[i] = salloc(sizeof(int) * 10); 
+    } 
+    
+    for (size_t i = 0; i < BLOCKS_IN_CHUNK * 2; i++) {
+        assert_non_null(nums[i]); 
+    } 
+
+    for (size_t i = 0; i < BLOCKS_IN_CHUNK * 2; i++) {
+        sfree(nums[i]); 
+    }  
+
+    for (size_t i = 0; i < BLOCKS_IN_CHUNK * 2; i++) {
+        nums[i] = salloc(sizeof(int) * 10); 
+    } 
+    
+    for (size_t i = 0; i < BLOCKS_IN_CHUNK * 2; i++) {
+        assert_non_null(nums[i]); 
+    } 
+
+    for (size_t i = 0; i < BLOCKS_IN_CHUNK * 2; i++) {
+        sfree(nums[i]); 
+    }  
+    
+    for (size_t i = 0; i < BLOCKS_IN_CHUNK * 2; i++) {
+        nums[i] = salloc(sizeof(int) * 10); 
+    } 
+    
+    for (size_t i = 0; i < BLOCKS_IN_CHUNK * 2; i++) {
+        assert_non_null(nums[i]); 
+    } 
+
+    for (size_t i = 0; i < BLOCKS_IN_CHUNK * 2; i++) {
+        sfree(nums[i]); 
+    }  
+} 
+
 int main() {
     const struct CMUnitTest tests[] = {
         cmocka_unit_test(test_init),
@@ -99,7 +141,8 @@ int main() {
         cmocka_unit_test(test_full_cycle),
         cmocka_unit_test(test_zalloc),
         cmocka_unit_test(test_one_chunk), 
-        cmocka_unit_test(test_many_chunks),  
+        cmocka_unit_test(test_many_chunks), 
+        cmocka_unit_test(wave_test), 
     }; 
     return cmocka_run_group_tests(tests, NULL, NULL);  
 } 

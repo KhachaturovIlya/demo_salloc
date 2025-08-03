@@ -37,6 +37,11 @@ endif()
 add_library(allocator STATIC ${SRC_FILES})
 target_include_directories(allocator PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/src)
 
+if (CHECK_LEAK)
+    target_compile_options(allocator PRIVATE -fsanitize=address -g)
+    target_link_libraries(allocator PRIVATE -fsanitize=address)
+endif 
+
 # Включаем тестирование
 enable_testing()
 

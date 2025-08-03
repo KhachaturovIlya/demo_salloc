@@ -31,12 +31,14 @@ static void init_arena() {
     LOG_DEBUG(LOG_FILE, "Start arena was inited!\n"); 
 } 
 
+ 
 static void free_chunk(Chunk* chunk) {
     vm_release((void*)chunk->ptr, chunk->block_size * BLOCKS_IN_CHUNK);
     arena_push(chunk);
     LOG_TRACE_FMT(LOG_FILE, "Chunk with adress %p was freed!\n", chunk); 
 } 
 
+// Only needed for deinit now, instead of deleting chunk, now: decomiting his pages! 
 static bool delete_chunk(Chunk* chunk) {
     size_t block_size = START_BLOCK_SIZE; 
     size_t index = 0;
@@ -139,7 +141,7 @@ static Chunk* create_private_chunk(size_t byte_size) {
     LOG_DEBUG_FMT(LOG_FILE, "Created private chunk %p with byte size %zu\n", chunk, byte_size);
     return chunk; 
 } 
- 
+
 // Blocks: 
 
 static bool is_filled(const Chunk* chunk) {  
@@ -213,13 +215,16 @@ uintptr_t get_block(size_t asked_size) {
             now_chunk->next = create_shared_chunk(block_size);
             LOG_DEBUG_FMT(LOG_FILE, "Added new shared chunk at index %zu\n", index);
         }   
-        now_chunk = now_chunk->next; 
+        now_chunk = now_chunk->next;  
     }   
     if (now_chunk == NULL) {
         assert(now_chunk != NULL); 
         LOG_DEBUG_FMT(LOG_FILE, "No available chunk found for block size %zu\n", block_size);
         return 0; 
-    }      
+    }   
+    if (is_empty(now_chunk)) {
+        vm_commit((void*)now_chunk->ptr, now_chunk->block_size * BITMAP_VEC_SIZE); 
+    }  
 
     uintptr_t block = find_free_block(now_chunk); 
     table_insert(block, now_chunk); 
@@ -229,7 +234,6 @@ uintptr_t get_block(size_t asked_size) {
 
     return block; 
 }
-
 
 void free_block(void* in_block) {
     uintptr_t block = (uintptr_t)in_block; 
@@ -261,8 +265,9 @@ void free_block(void* in_block) {
     LOG_TRACE_FMT(LOG_FILE, "Block at index %zu in chunk %p freed\n", block_index, chunk);
     
     if (is_empty(chunk)) {
-        delete_chunk(chunk); 
-        LOG_DEBUG_FMT(LOG_FILE, "Deleted empty chunk %p after freeing block\n", chunk);
+        // delete_chunk(chunk); Now decomiting pages!!!
+        vm_decommit((void*)chunk->ptr, chunk->block_size * BITMAP_VEC_SIZE);  
+        LOG_DEBUG_FMT(LOG_FILE, "Decommiting empty chunk %p after freeing block\n", chunk);
     } 
 
     table_delete(block); 
