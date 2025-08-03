@@ -26,11 +26,44 @@ typedef struct Error {
 void log_panic(ErrorCode error, const char* file_name, size_t line); 
 void log_error(ErrorCode error, const char* file_name, size_t line); 
 void log_message(FILE* log_file, const char* message, const char* file_name, size_t line); 
+void log_message_fmt(FILE* log_file, const char* file_name, size_t line, const char* fmt,...); 
 
-#define LOG_MESSAGE(log_file, message) log_message(log_file, message, __FILE__, __LINE__)
+#ifndef LOG_LEVEL 
+#define LOG_LEVEL 3 
+#endif
+
+#if LOG_LEVEL >= 3
+#define LOG_TRACE(log_file, message) log_message(log_file, message, __FILE__, __LINE__)
+#define LOG_TRACE_FMT(log_file, ...) log_message_fmt(log_file, __FILE__, __LINE__, __VA_ARGS__)
+#else 
+#define LOG_TRACE(log_file, message) ((void) 0)
+#define LOG_TRACE_FMT(log_file, ...) ((void) 0)
+#endif 
+
+#if LOG_LEVEL >= 2
+#define LOG_DEBUG(log_file, message) log_message(log_file, message, __FILE__, __LINE__)
+#define LOG_DEBUG_FMT(log_file, ...) log_message_fmt(log_file, __FILE__, __LINE__, __VA_ARGS__)
+#else 
+#define LOG_DEBUG(log_file, message) ((void) 0)
+#define LOG_DEBUG_FMT(log_file, ...) ((void) 0)
+#endif 
+
+#if LOG_LEVEL >= 1
+#define LOG_WARN(log_file, message) log_message(log_file, message, __FILE__, __LINE__)
+#define LOG_WARN_FMT(log_file, ...) log_message_fmt(log_file, __FILE__, __LINE__, __VA_ARGS__)
+#else 
+#define LOG_WARN(log_file, message) ((void) 0)
+#define LOG_WARN_FMT(log_file, ...) ((void) 0)
+#endif 
+
+#if LOG_LEVEL >= 0
 #define LOG_ERROR(error) log_error(error, __FILE__, __LINE__)
 #define LOG_PANIC(error) log_panic(error, __FILE__, __LINE__)
- 
+#else
+#define LOG_ERROR(error) ((void) 0)
+#define LOG_PANIC(error) ((void) 0)
+#endif
+
 #ifdef __cplusplus 
 } 
 #endif

@@ -4,6 +4,7 @@
 #include <stdio.h>
 #include <time.h>
 #include <string.h>
+#include <stdarg.h>
 
 FILE* LOG_FILE = NULL; 
 FILE* ERROR_LOG_FILE = NULL; 
@@ -88,8 +89,20 @@ static Error errors[] = {
     {FILE_OPENING_ERROR, "Couldn't open the file!\n"}
 }; 
 
+void log_message_fmt(FILE* log_file, const char* file_name, size_t line, const char* fmt,...) {
+    fprintf(log_file, "(%s:%zu): ", file_name, line);
+
+    va_list args;
+    va_start(args, fmt);
+    vfprintf(log_file, fmt, args);
+    va_end(args);
+
+    fputc('\n', log_file);
+    fflush(log_file); 
+}
+
 void log_message(FILE* log_file, const char* str, const char* file_name, size_t line) {
-    fprintf(log_file, "[%s:%zu]: %s", file_name, line, str); 
+    fprintf(log_file, "(%s:%zu): %s", file_name, line, str); 
     fflush(log_file); 
 }  
 

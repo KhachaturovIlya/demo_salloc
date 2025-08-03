@@ -7,6 +7,12 @@ set(CMAKE_C_STANDARD_REQUIRED ON)
 # Устанавливаем единую папку для бинарников, чтобы избежать проблем с путями
 set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_BINARY_DIR}/bin)
 
+if(LOG_LEVEL)
+    add_compile_definitions(LOG_LEVEL=${LOG_LEVEL})
+else()  
+    add_compile_definitions(LOG_LEVEL=3)
+endif()
+
 # Сборка исходников аллокатора, исключая платформенно-зависимые vm_*.c
 file(GLOB ALL_SRC_FILES RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}/src src/*.c)
 list(FILTER ALL_SRC_FILES EXCLUDE REGEX "vm_.*\\.c")
