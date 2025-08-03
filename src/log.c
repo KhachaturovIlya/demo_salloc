@@ -112,6 +112,7 @@ void log_error(ErrorCode error, const char* file_name, size_t line) {
         return ; 
     } 
 
+    log_message(LOG_FILE, errors[error].error_message, file_name, line);  
     log_message(ERROR_LOG_FILE, errors[error].error_message, file_name, line);  
 } 
 

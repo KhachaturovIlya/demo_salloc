@@ -24,18 +24,18 @@ static void init_arena() {
     arena.chunks = vm_reserve(CHUNK_VEC_SIZE * sizeof(Chunk*));  
 
     if (arena.chunks == NULL) {
-        LOG_WARN(LOG_FILE, "Failed to reserve arena chunks vector\n");
+        LOG_WARN("Failed to reserve arena chunks vector\n");
         LOG_ERROR(PAGING_ERROR);
     } 
 
-    LOG_DEBUG(LOG_FILE, "Start arena was inited!\n"); 
+    LOG_DEBUG("Start arena was inited!\n"); 
 } 
 
  
 static void free_chunk(Chunk* chunk) {
     vm_release((void*)chunk->ptr, chunk->block_size * BLOCKS_IN_CHUNK);
     arena_push(chunk);
-    LOG_TRACE_FMT(LOG_FILE, "Chunk with adress %p was freed!\n", chunk); 
+    LOG_TRACE_FMT("Chunk with adress %p was freed!\n", chunk); 
 } 
 
 // Only needed for deinit now, instead of deleting chunk, now: decomiting his pages! 
@@ -50,7 +50,7 @@ static bool delete_chunk(Chunk* chunk) {
     if (arena.chunks[index] == chunk) {
         arena.chunks[index] = chunk->next;  
         free_chunk(chunk);
-        LOG_DEBUG_FMT(LOG_FILE, "Deleted chunk %p from arena at index %zu\n", chunk, index);
+        LOG_DEBUG_FMT("Deleted chunk %p from arena at index %zu\n", chunk, index);
         return true; 
     } 
 
@@ -60,13 +60,13 @@ static bool delete_chunk(Chunk* chunk) {
             Chunk* tmp = now_chunk->next; 
             now_chunk->next = now_chunk->next->next; 
             free_chunk(tmp);
-            LOG_DEBUG_FMT(LOG_FILE, "Deleted chunk %p from arena linked list at index %zu\n", tmp, index);
+            LOG_DEBUG_FMT("Deleted chunk %p from arena linked list at index %zu\n", tmp, index);
             return true;      
         } 
         now_chunk = now_chunk->next; 
     }  
 
-    LOG_WARN_FMT(LOG_FILE, "Failed to delete chunk %p: not found in arena\n", chunk);
+    LOG_WARN_FMT("Failed to delete chunk %p: not found in arena\n", chunk);
     return false; 
 } 
 
@@ -79,7 +79,7 @@ static void deinit_arena() {
     }
 
     vm_release(arena.chunks, CHUNK_VEC_SIZE * sizeof(Chunk*)); 
-    LOG_DEBUG(LOG_FILE, "Arena was destroit, programm end succesfully!\n"); 
+    LOG_DEBUG("Arena was destroit, programm end succesfully!\n"); 
 } 
 
 static Chunk* new_chunk(size_t block_size) {
@@ -88,7 +88,7 @@ static Chunk* new_chunk(size_t block_size) {
     chunk->ptr = (uintptr_t)vm_reserve(block_size * BLOCKS_IN_CHUNK); 
     if (chunk->ptr == 0) {
         assert(chunk->ptr != 0); 
-        LOG_WARN(LOG_FILE, "Failed to reserve memory for new chunk\n");
+        LOG_WARN("Failed to reserve memory for new chunk\n");
         return NULL; 
     }   
 
@@ -103,7 +103,7 @@ static Chunk* new_chunk(size_t block_size) {
 
 #endif
 
-    LOG_TRACE_FMT(LOG_FILE, "New chunk %p allocated with block size %zu\n", chunk, block_size);
+    LOG_TRACE_FMT("New chunk %p allocated with block size %zu\n", chunk, block_size);
   
     return chunk; 
 } 
@@ -115,7 +115,7 @@ static Chunk* create_shared_chunk(size_t block_size) {
     chunk->block_size = block_size; 
     chunk->next       = NULL; 
 
-    LOG_DEBUG_FMT(LOG_FILE, "Created shared chunk %p with block size %zu\n", chunk, block_size);
+    LOG_DEBUG_FMT("Created shared chunk %p with block size %zu\n", chunk, block_size);
     return chunk; 
 }
 
@@ -123,7 +123,7 @@ static Chunk* create_private_chunk(size_t byte_size) {
     Chunk* chunk = arena_pull(); 
     if (chunk == NULL) {
         assert(chunk != NULL); 
-        LOG_WARN(LOG_FILE, "Failed to pull chunk for private allocation\n");
+        LOG_WARN("Failed to pull chunk for private allocation\n");
         return NULL; 
     } 
  
@@ -131,14 +131,14 @@ static Chunk* create_private_chunk(size_t byte_size) {
       
     if (chunk->ptr == 0) {
         arena_push(chunk);
-        LOG_DEBUG(LOG_FILE, "Failed to reserve memory for private chunk\n");
+        LOG_DEBUG("Failed to reserve memory for private chunk\n");
         return NULL; 
     } 
     
     chunk->block_size   = byte_size; // В таком случае считаем, что 1 блок размеров в весь чанк.
     chunk->next         = NULL; 
 
-    LOG_DEBUG_FMT(LOG_FILE, "Created private chunk %p with byte size %zu\n", chunk, byte_size);
+    LOG_DEBUG_FMT("Created private chunk %p with byte size %zu\n", chunk, byte_size);
     return chunk; 
 } 
 
@@ -178,22 +178,22 @@ static uintptr_t find_free_block(Chunk* chunk) {
         }
     }
 
-    LOG_WARN(LOG_FILE, "No free blocks found in chunk\n");
+    LOG_WARN("No free blocks found in chunk\n");
     return 0; // Нет свободных блоков
 }
 
 uintptr_t get_block(size_t asked_size) {
-    LOG_TRACE_FMT(LOG_FILE, "Request to get block of size %zu\n", asked_size);
+    LOG_TRACE_FMT("Request to get block of size %zu\n", asked_size);
 
     if (asked_size >= PRIVATE_BORDER_SIZE) {
         Chunk* chunk = create_private_chunk(asked_size);
         if (chunk == NULL) {
-            LOG_WARN_FMT(LOG_FILE, "Failed to create private chunk for requested size %zu\n", asked_size);
+            LOG_WARN_FMT("Failed to create private chunk for requested size %zu\n", asked_size);
             return 0;
         }
         table_insert(chunk->ptr, chunk);
         ASAN_UNPOISON_MEMORY_REGION((void*)chunk->ptr, asked_size); 
-        LOG_TRACE_FMT(LOG_FILE, "Allocated private block at %p\n", (void*)chunk->ptr);
+        LOG_TRACE_FMT("Allocated private block at %p\n", (void*)chunk->ptr);
         return chunk->ptr; 
     }
 
@@ -206,47 +206,48 @@ uintptr_t get_block(size_t asked_size) {
 
     if (arena.chunks[index] == NULL) {
         arena.chunks[index] = create_shared_chunk(block_size); 
-        LOG_DEBUG_FMT(LOG_FILE, "Initialized arena chunk at index %zu\n", index);
+        LOG_DEBUG_FMT("Initialized arena chunk at index %zu\n", index);
     } 
 
     Chunk* now_chunk = arena.chunks[index]; 
     while (now_chunk && is_filled(now_chunk)) {
         if (now_chunk->next == NULL) {
             now_chunk->next = create_shared_chunk(block_size);
-            LOG_DEBUG_FMT(LOG_FILE, "Added new shared chunk at index %zu\n", index);
+            LOG_DEBUG_FMT("Added new shared chunk at index %zu\n", index);
         }   
         now_chunk = now_chunk->next;  
     }   
     if (now_chunk == NULL) {
         assert(now_chunk != NULL); 
-        LOG_DEBUG_FMT(LOG_FILE, "No available chunk found for block size %zu\n", block_size);
+        LOG_DEBUG_FMT("No available chunk found for block size %zu\n", block_size);
         return 0; 
     }   
     if (is_empty(now_chunk)) {
-        vm_commit((void*)now_chunk->ptr, now_chunk->block_size * BITMAP_VEC_SIZE); 
+        vm_commit((void*)now_chunk->ptr, now_chunk->block_size * BITMAP_VEC_SIZE);
+        LOG_DEBUG_FMT("Commit pages of empty chunk at index %zu\n", index);  
     }  
 
     uintptr_t block = find_free_block(now_chunk); 
     table_insert(block, now_chunk); 
 
     ASAN_UNPOISON_MEMORY_REGION((void*)block, asked_size); 
-    LOG_TRACE_FMT(LOG_FILE, "Allocated shared block at %p\n", (void*)block);
+    LOG_TRACE_FMT("Allocated shared block at %p\n", (void*)block);
 
     return block; 
 }
 
 void free_block(void* in_block) {
     uintptr_t block = (uintptr_t)in_block; 
-    LOG_DEBUG_FMT(LOG_FILE, "Request to free block at %p\n", in_block);
+    LOG_DEBUG_FMT("Request to free block at %p\n", in_block);
     Chunk* chunk = table_find(block);
     if (chunk == NULL) {
-        LOG_WARN_FMT(LOG_FILE, "Attempt to free foreign pointer %p\n", in_block);
+        LOG_WARN_FMT("Attempt to free foreign pointer %p\n", in_block);
         return; // Освобождение рандомного блока 
     }  
 
     if (chunk->type == CHUNK_PRIVATE) {
         free_chunk(chunk);
-        LOG_TRACE_FMT(LOG_FILE, "Freed private chunk %p\n", chunk);
+        LOG_TRACE_FMT("Freed private chunk %p\n", chunk);
         return;  
     } 
 
@@ -256,18 +257,17 @@ void free_block(void* in_block) {
     size_t bit_offset = block_index % 8; 
     
     if (!(chunk->bitmap[byte_index] & (1 << bit_offset))) {
-        fprintf(stderr, "Warning! Double free detected!"); 
-        LOG_WARN_FMT(LOG_FILE, "Double free detected at block %p\n", in_block);
+        LOG_WARN_FMT("Double free detected at block %p\n", in_block);
         return ; // Double free; 
     } 
 
     chunk->bitmap[byte_index] &= ~(1 << bit_offset); 
-    LOG_TRACE_FMT(LOG_FILE, "Block at index %zu in chunk %p freed\n", block_index, chunk);
+    LOG_TRACE_FMT("Block at index %zu in chunk %p freed\n", block_index, chunk);
     
     if (is_empty(chunk)) {
         // delete_chunk(chunk); Now decomiting pages!!!
         vm_decommit((void*)chunk->ptr, chunk->block_size * BITMAP_VEC_SIZE);  
-        LOG_DEBUG_FMT(LOG_FILE, "Decommiting empty chunk %p after freeing block\n", chunk);
+        LOG_DEBUG_FMT("Decommiting empty chunk %p after freeing block\n", chunk);
     } 
 
     table_delete(block); 
@@ -277,6 +277,6 @@ void free_block(void* in_block) {
 
 size_t get_block_size(uintptr_t ptr) {
     size_t size = table_find(ptr)->block_size;
-    LOG_TRACE_FMT(LOG_FILE, "Requested block size for ptr %p: %zu\n", (void*)ptr, size);
+    LOG_TRACE_FMT("Requested block size for ptr %p: %zu\n", (void*)ptr, size);
     return size; 
 } 

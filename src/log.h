@@ -33,27 +33,27 @@ void log_message_fmt(FILE* log_file, const char* file_name, size_t line, const c
 #endif
 
 #if LOG_LEVEL >= 3
-#define LOG_TRACE(log_file, message) log_message(log_file, message, __FILE__, __LINE__)
-#define LOG_TRACE_FMT(log_file, ...) log_message_fmt(log_file, __FILE__, __LINE__, __VA_ARGS__)
+#define LOG_TRACE(message) log_message(LOG_FILE, message, __FILE__, __LINE__)
+#define LOG_TRACE_FMT(...) log_message_fmt(LOG_FILE, __FILE__, __LINE__, __VA_ARGS__)
 #else 
-#define LOG_TRACE(log_file, message) ((void) 0)
-#define LOG_TRACE_FMT(log_file, ...) ((void) 0)
+#define LOG_TRACE(message) ((void) 0)
+#define LOG_TRACE_FMT(...) ((void) 0)
 #endif 
 
 #if LOG_LEVEL >= 2
-#define LOG_DEBUG(log_file, message) log_message(log_file, message, __FILE__, __LINE__)
-#define LOG_DEBUG_FMT(log_file, ...) log_message_fmt(log_file, __FILE__, __LINE__, __VA_ARGS__)
+#define LOG_DEBUG(message) log_message(LOG_FILE, message, __FILE__, __LINE__)
+#define LOG_DEBUG_FMT(...) log_message_fmt(LOG_FILE, __FILE__, __LINE__, __VA_ARGS__)
 #else 
 #define LOG_DEBUG(log_file, message) ((void) 0)
 #define LOG_DEBUG_FMT(log_file, ...) ((void) 0)
 #endif 
 
 #if LOG_LEVEL >= 1
-#define LOG_WARN(log_file, message) log_message(log_file, message, __FILE__, __LINE__)
-#define LOG_WARN_FMT(log_file, ...) log_message_fmt(log_file, __FILE__, __LINE__, __VA_ARGS__)
+#define LOG_WARN(message) log_message(LOG_FILE, message, __FILE__, __LINE__)
+#define LOG_WARN_FMT(...) log_message_fmt(LOG_FILE, __FILE__, __LINE__, __VA_ARGS__)
 #else 
-#define LOG_WARN(log_file, message) ((void) 0)
-#define LOG_WARN_FMT(log_file, ...) ((void) 0)
+#define LOG_WARN(message) ((void) 0)
+#define LOG_WARN_FMT(...) ((void) 0)
 #endif 
 
 #if LOG_LEVEL >= 0
