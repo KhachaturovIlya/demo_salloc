@@ -1,7 +1,7 @@
 #ifndef ARENA_H
 #define ARENA_H
 
-#include "alloc.h"
+#include "../alloc.h"
 
 #include <stdio.h>
 

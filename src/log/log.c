@@ -106,6 +106,22 @@ void log_message(FILE* log_file, const char* str, const char* file_name, size_t 
     fflush(log_file); 
 }  
 
+void log_message_simple_fmt(FILE* log_file, const char* fmt,...) {
+    va_list args;
+    va_start(args, fmt);
+    vfprintf(log_file, fmt, args);
+    va_end(args);
+
+    fputc('\n', log_file);
+    fflush(log_file); 
+}
+
+void log_message_simple(FILE* log_file, const char* str) {
+    fprintf(log_file, "%s", str); 
+    fflush(log_file); 
+}  
+
+
 void log_error(ErrorCode error, const char* file_name, size_t line) {
     if ((size_t)error >= sizeof(errors)/sizeof(errors[0])) {
         log_message(ERROR_LOG_FILE, "Error with unknown code!\n", file_name, line);

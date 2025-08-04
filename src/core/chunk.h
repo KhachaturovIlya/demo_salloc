@@ -1,11 +1,12 @@
 #ifndef CHUNK_H
 #define CHUNK_H
 
-#include "alloc.h"
+#include "../alloc.h"
 
 #include <stdio.h>
 #include <stdint.h>
 #include <stdlib.h>
+#include <stdbool.h>
 
 #define PRIVATE_BORDER_SIZE 102400 
 #define CHUNK_VEC_SIZE      20
@@ -33,6 +34,9 @@ typedef struct Arena {
 
 extern Arena arena; 
 
+bool is_filled(const Chunk* chunk); 
+bool is_empty(const Chunk* chunk); 
+size_t get_taken_blocks(Chunk* chunk);  
 uintptr_t get_block(size_t asked_size); 
 void free_block(void* ptr); 
 size_t get_block_size(uintptr_t ptr); 

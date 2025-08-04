@@ -1,4 +1,4 @@
-#include "alloc.h"
+#include "../alloc.h"
 #include "table.h"
 
 #include <stdio.h>

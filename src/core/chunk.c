@@ -1,8 +1,8 @@
-#include "alloc.h"
+#include "../alloc.h"
 #include "chunk.h"
 #include "table.h"
 #include "arena.h"
-#include "log.h"
+#include "../log/log.h"
 
 #include <unistd.h>
 #include <stdio.h>
@@ -144,7 +144,7 @@ static Chunk* create_private_chunk(size_t byte_size) {
 
 // Blocks: 
 
-static bool is_filled(const Chunk* chunk) {  
+bool is_filled(const Chunk* chunk) {  
     for (size_t i = 0; i < BITMAP_VEC_SIZE; i++) {
         if (chunk->bitmap[i] != 0xFF) {
             return false; 
@@ -153,7 +153,7 @@ static bool is_filled(const Chunk* chunk) {
     return true; 
 } 
 
-static bool is_empty(const Chunk* chunk) {
+bool is_empty(const Chunk* chunk) {
     for (size_t i = 0; i < BITMAP_VEC_SIZE; i++) {
         if (chunk->bitmap[i] != 0) {
             return false; 
@@ -161,6 +161,18 @@ static bool is_empty(const Chunk* chunk) {
     } 
     return true; 
 } 
+
+size_t get_taken_blocks(Chunk* chunk) {
+    size_t count = 0;
+    for (size_t i = 0; i < BITMAP_VEC_SIZE; i++) {
+        uint8_t byte = chunk->bitmap[i];
+        while (byte) {
+            count += byte & 1;
+            byte >>= 1;
+        }
+    }
+    return count;
+}
 
 static uintptr_t find_free_block(Chunk* chunk) {
     for (size_t byte = 0; byte < BITMAP_VEC_SIZE; ++byte) {

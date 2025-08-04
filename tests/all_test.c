@@ -1,7 +1,7 @@
 #include "../src/alloc.h"
-#include "../src/table.h"
-#include "../src/arena.h"
-#include "../src/salloc.h"
+#include "../src/core/table.h"
+#include "../src/core/arena.h"
+#include "../src/core/salloc.h"
 
 #include <setjmp.h>
 #include <stdio.h>

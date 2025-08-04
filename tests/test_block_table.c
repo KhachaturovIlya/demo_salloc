@@ -1,5 +1,5 @@
 #include "../src/alloc.h"
-#include "../src/table.h"
+#include "../src/core/table.h"
 
 #include <setjmp.h>
 #include <stdio.h>

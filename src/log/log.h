@@ -26,7 +26,9 @@ typedef struct Error {
 void log_panic(ErrorCode error, const char* file_name, size_t line); 
 void log_error(ErrorCode error, const char* file_name, size_t line); 
 void log_message(FILE* log_file, const char* message, const char* file_name, size_t line); 
-void log_message_fmt(FILE* log_file, const char* file_name, size_t line, const char* fmt,...); 
+void log_message_fmt(FILE* log_file, const char* file_name, size_t line, const char* fmt, ...); 
+void log_message_simple(FILE* log_file, const char* message); 
+void log_message_simple_fmt(FILE* log_file, const char* file_name, ...); 
 
 #ifndef LOG_LEVEL 
 #define LOG_LEVEL 3 

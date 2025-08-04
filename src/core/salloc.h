@@ -1,7 +1,7 @@
 #ifndef SALLOC_H 
 #define SALLOC_H
 
-#include "alloc.h"
+#include "../alloc.h"
 
 #include <stdio.h>
 

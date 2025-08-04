@@ -1,12 +1,12 @@
 #ifndef ALLOC_H 
 #define ALLOC_H 
 
-#include "log.h"
-#include "virtual.h"
-#include "chunk.h"
-#include "table.h"
-#include "arena.h"
-#include "salloc.h"
+#include "log/log.h"
+#include "platform/virtual.h"
+#include "core/chunk.h"
+#include "core/table.h"
+#include "core/arena.h"
+#include "core/salloc.h"
 
 // === Constants ===
 

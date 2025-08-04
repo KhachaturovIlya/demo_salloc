@@ -1,4 +1,4 @@
-#include "alloc.h"
+#include "../alloc.h"
 #include "arena.h"
 
 #include <stdio.h>

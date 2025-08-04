@@ -1,7 +1,7 @@
 #ifndef TABLE_H
 #define TABLE_H
 
-#include "alloc.h"
+#include "../alloc.h"
 
 #include <stdio.h>
 #include <stddef.h>
