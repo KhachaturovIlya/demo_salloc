@@ -24,8 +24,7 @@ static void init_arena() {
     arena.chunks = vm_reserve(CHUNK_VEC_SIZE * sizeof(Chunk*));  
 
     if (arena.chunks == NULL) {
-        LOG_WARN("Failed to reserve arena chunks vector\n");
-        LOG_ERROR(PAGING_ERROR);
+        LOG_PANIC(INIT_FAILED);
     } 
 
     LOG_DEBUG("Start arena was inited!\n"); 
@@ -33,8 +32,12 @@ static void init_arena() {
 
  
 static void free_chunk(Chunk* chunk) {
-    vm_release((void*)chunk->ptr, chunk->block_size * BLOCKS_IN_CHUNK);
-    arena_push(chunk);
+    vm_release((void*)chunk->ptr, chunk->block_size * BLOCKS_IN_CHUNK);  
+    if (get_last_error() != NO_ERROR) {
+        LOG_ERROR(CHUNK_NOT_FREED);
+        return ; 
+    }
+    
     LOG_TRACE_FMT("Chunk with adress %p was freed!\n", chunk); 
 } 
 

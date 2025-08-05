@@ -1,5 +1,6 @@
 #include "log.h"
 #include "alloc.h"
+#include "../core/error.h"
 
 #include <stdio.h>
 #include <time.h>
@@ -82,13 +83,6 @@ static void logs_deinit() {
 
 #endif  
 
-static Error errors[] = {
-    {NO_ERROR, "OK!"}, 
-    {ERROR, "There is undefined error!\n"}, 
-    {PAGING_ERROR, "Paging error happened!\n"}, 
-    {FILE_OPENING_ERROR, "Couldn't open the file!\n"}
-}; 
-
 void log_message_fmt(FILE* log_file, const char* file_name, size_t line, const char* fmt,...) {
     fprintf(log_file, "(%s:%zu): ", file_name, line);
 
@@ -112,7 +106,6 @@ void log_message_simple_fmt(FILE* log_file, const char* fmt,...) {
     vfprintf(log_file, fmt, args);
     va_end(args);
 
-    fputc('\n', log_file);
     fflush(log_file); 
 }
 
@@ -121,15 +114,10 @@ void log_message_simple(FILE* log_file, const char* str) {
     fflush(log_file); 
 }  
 
-
 void log_error(ErrorCode error, const char* file_name, size_t line) {
-    if ((size_t)error >= sizeof(errors)/sizeof(errors[0])) {
-        log_message(ERROR_LOG_FILE, "Error with unknown code!\n", file_name, line);
-        return ; 
-    } 
-
-    log_message(LOG_FILE, errors[error].error_message, file_name, line);  
-    log_message(ERROR_LOG_FILE, errors[error].error_message, file_name, line);  
+    log_message(LOG_FILE, error_message(error), file_name, line);  
+    log_message(ERROR_LOG_FILE, error_message(error), file_name, line); 
+    set_last_error(error);  
 } 
 
 void log_panic(ErrorCode error, const char* file_name, size_t line) {

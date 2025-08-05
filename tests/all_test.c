@@ -2,6 +2,7 @@
 #include "../src/core/table.h"
 #include "../src/core/arena.h"
 #include "../src/core/salloc.h"
+#include "../src/debug/dump.h"
 
 #include <setjmp.h>
 #include <stdio.h>
@@ -124,7 +125,9 @@ static void wave_test(void** state) {
     for (size_t i = 0; i < BLOCKS_IN_CHUNK * 2; i++) {
         nums[i] = salloc(sizeof(int) * 10); 
     } 
-    
+   
+    allocator_dump_stats(); 
+ 
     for (size_t i = 0; i < BLOCKS_IN_CHUNK * 2; i++) {
         assert_non_null(nums[i]); 
     } 
