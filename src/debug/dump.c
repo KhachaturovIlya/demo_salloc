@@ -44,7 +44,7 @@ Chunk* allocator_dump_chunk_full(Chunk* chunk) {
 Chunk* allocator_dump_block(uintptr_t block) {
     log_message_simple(LOG_FILE, "\n===================DUMP-START===================\n"); 
     
-    Chunk* chunk = table_find(block);  
+    Chunk* chunk = tree_search_info(block);  
     if (chunk == NULL) {
         log_message_simple(LOG_FILE, "This is a foreign pointer!\n"); 
         return NULL; 
@@ -57,7 +57,7 @@ Chunk* allocator_dump_block(uintptr_t block) {
     return chunk; 
 }  
 
-void allocator_dump_table() {
+/*void allocator_dump_table() {
     log_message_simple(LOG_FILE, "\n===================DUMP-START===================\n"); 
     
     if (block_table == NULL) {
@@ -67,7 +67,7 @@ void allocator_dump_table() {
     log_message_simple_fmt(LOG_FILE, "Table has size %zu, of capacity %zu.\n", block_table->size, block_table->capacity); 
     
     log_message_simple(LOG_FILE, "\n====================DUMP-END====================\n");     
-}
+}*/
 
 void allocator_dump_all_chunks() {
     log_message_simple(LOG_FILE, "\n===================DUMP-START===================\n"); 

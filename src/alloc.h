@@ -3,8 +3,9 @@
 
 #include "log/log.h"
 #include "platform/virtual.h"
+#include "core/btree.h"
 #include "core/chunk.h"
-#include "core/table.h"
+// #include "core/table.h"
 #include "core/arena.h"
 #include "core/salloc.h"
 

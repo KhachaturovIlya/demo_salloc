@@ -28,7 +28,7 @@ static size_t min(size_t a, size_t b) {
 } 
 
 void* ralloc(void* old_block, size_t new_size) {
-    if (new_size == 0 || table_find((uintptr_t)old_block) == NULL) {
+    if (new_size == 0 || tree_search_info((uintptr_t)old_block) == NULL) { 
         return NULL;
     }
     void* new_block = salloc(new_size);

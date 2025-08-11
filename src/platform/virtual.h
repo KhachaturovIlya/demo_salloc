@@ -1,5 +1,5 @@
 #ifndef VIRTUAL_H 
-#define VITNUAL_H 
+#define VIRTUAL_H 
 
 #include "alloc.h"
 

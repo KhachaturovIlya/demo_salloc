@@ -3,6 +3,7 @@
 #include "table.h"
 #include "arena.h"
 #include "../log/log.h"
+#include "../debug/leak_sanitizer.h"
 
 #include <unistd.h>
 #include <stdio.h>
@@ -82,7 +83,8 @@ static void deinit_arena() {
     }
 
     vm_release(arena.chunks, CHUNK_VEC_SIZE * sizeof(Chunk*)); 
-    LOG_DEBUG("Arena was destroit, programm end succesfully!\n"); 
+    LOG_DEBUG("Arena was destroit, programm end succesfully!\n");
+    SANITIZER_LEAK(); 
 } 
 
 static Chunk* new_chunk(size_t block_size) {
@@ -206,7 +208,8 @@ uintptr_t get_block(size_t asked_size) {
             LOG_WARN_FMT("Failed to create private chunk for requested size %zu\n", asked_size);
             return 0;
         }
-        table_insert(chunk->ptr, chunk);
+        tree_insert(chunk->ptr, chunk);
+        SANITIZER_TRACK(chunk->ptr, asked_size); 
         ASAN_UNPOISON_MEMORY_REGION((void*)chunk->ptr, asked_size); 
         LOG_TRACE_FMT("Allocated private block at %p\n", (void*)chunk->ptr);
         return chunk->ptr; 
@@ -243,8 +246,9 @@ uintptr_t get_block(size_t asked_size) {
     }  
 
     uintptr_t block = find_free_block(now_chunk); 
-    table_insert(block, now_chunk); 
+    tree_insert(block, now_chunk); 
 
+    SANITIZER_TRACK(block, asked_size); 
     ASAN_UNPOISON_MEMORY_REGION((void*)block, asked_size); 
     LOG_TRACE_FMT("Allocated shared block at %p\n", (void*)block);
 
@@ -254,15 +258,16 @@ uintptr_t get_block(size_t asked_size) {
 void free_block(void* in_block) {
     uintptr_t block = (uintptr_t)in_block; 
     LOG_TRACE_FMT("Request to free block at %p\n", in_block);
-    Chunk* chunk = table_find(block);
+    Chunk* chunk = tree_search_info(block);
     if (chunk == NULL) {
         LOG_WARN_FMT("Attempt to free foreign pointer %p\n", in_block);
         return; // Освобождение рандомного блока 
     }  
 
     if (chunk->type == CHUNK_PRIVATE) {
-        free_chunk(chunk);
+        SANITIZER_UNTRACK(chunk->ptr); 
         LOG_TRACE_FMT("Freed private chunk %p\n", chunk);
+        free_chunk(chunk);
         return;  
     } 
 
@@ -278,20 +283,21 @@ void free_block(void* in_block) {
 
     chunk->bitmap[byte_index] &= ~(1 << bit_offset); 
     LOG_TRACE_FMT("Block at index %zu in chunk %p freed\n", block_index, chunk);
-    
+    SANITIZER_UNTRACK(chunk->ptr + chunk->block_size * block_index); 
+    ASAN_POISON_MEMORY_REGION((void*)(chunk->ptr + chunk->block_size * block_index), chunk->block_size);  
+
     if (is_empty(chunk)) {
-        // delete_chunk(chunk); Now decomiting pages!!!
         vm_decommit((void*)chunk->ptr, chunk->block_size * BITMAP_VEC_SIZE);  
         LOG_DEBUG_FMT("Decommiting empty chunk %p after freeing block\n", chunk);
     } 
 
-    table_delete(block); 
+    tree_remove(block); 
 
     return ; 
 } 
 
 size_t get_block_size(uintptr_t ptr) {
-    size_t size = table_find(ptr)->block_size;
+    size_t size = tree_search_info(ptr)->block_size;
     LOG_TRACE_FMT("Requested block size for ptr %p: %zu\n", (void*)ptr, size);
     return size; 
-} 
+}  
